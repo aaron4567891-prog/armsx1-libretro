@@ -25,8 +25,7 @@ class Archive {
     }
     template<class T> void one(T& value){
         if constexpr(std::is_arithmetic_v<T>||std::is_enum_v<T>){raw(&value,sizeof value);}
-        else if constexpr(requires{value.serialize(*this);}){value.serialize(*this);}
-        else static_assert(sizeof(T)==0,"Type has no serialize()");
+        else value.serialize(*this);
     }
     void one(bool& value){uint8_t b=value;raw(&b,1);value=b!=0;}
     void one(std::string& value){uint32_t n=uint32_t(value.size());raw(&n,4);if constexpr(Reading){value.resize(n);}if(n)raw(value.data(),n);}
@@ -49,8 +48,8 @@ class Archive {
     }
 public:
     static constexpr bool reading=Reading;
-    explicit Archive(std::vector<uint8_t>& destination) requires(!Reading):out(&destination){}
-    Archive(const uint8_t* data,size_t bytes) requires(Reading):in(data),size(bytes){}
+    explicit Archive(std::vector<uint8_t>& destination):out(&destination){static_assert(!Reading,"Only a writer takes a destination");}
+    Archive(const uint8_t* data,size_t bytes):in(data),size(bytes){static_assert(Reading,"Only a reader takes data");}
     template<class... T> void operator()(T&... values){(one(values),...);}
     void bytes(void* data,size_t n){raw(data,n);}
     size_t position()const{return Reading?at:out->size();}

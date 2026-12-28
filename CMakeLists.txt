@@ -1,5 +1,5 @@
 # ArmSX1 libretro core (PSX Lab engine): the C++ engine plus the native pieces shared with the ArmSX1 app.
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.13)
 project(armsx1_libretro C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
